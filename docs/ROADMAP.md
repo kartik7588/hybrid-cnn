@@ -59,19 +59,11 @@ with its parts under the same split.
 9. [ ] Localization of lesions (layer 3, stage 3)
 10. [ ] Final testing on independent data (below)
 
-## Deployment (free)
+## Deployment
 
-- Website: Vercel (free).
-- Python API: Vercel Python functions have a 4.5 MB request limit and a 500 MB bundle limit (larger in beta), which does not
-  suit mammogram uploads and image models. The API runs on a separate free host:
-  - **Google Cloud Run** (recommended): free monthly allowance, scales to zero, runs a container (image model, pydicom).
-    A billing account is probably required; usage inside the free allowance is not charged.
-  - **Render free web service**: 512 MB RAM, 0.1 CPU, sleeps after 15 minutes idle (about a minute to wake). Suitable for the
-    small numeric API only.
-  - **Oracle Cloud Always Free VM**: the most capacity, but needs a payment method and server setup.
-  - Hugging Face Docker Spaces need a paid plan to create, so they are not an option.
-- Free-tier limits and terms change; verify them before relying on them.
-- Training happens outside deployment (free notebook GPUs such as Google Colab or Kaggle); only the exported model is deployed.
+- The website and WDBC prediction API run on Vercel. The API uses Flask and NumPy to serve the three fitted numeric models.
+- Image-model hosting is still open. Measure the model and runtime size, along with mammogram and DICOM request sizes, before choosing where to serve image predictions. Verify current limits and test a real preview before relying on them.
+- Train image models outside the deployment, using a GPU environment such as Google Colab or Kaggle. Deploy the exported model for inference.
 
 ## Final testing before any clinical claim (end of the project)
 
