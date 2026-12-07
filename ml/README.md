@@ -111,3 +111,21 @@ The server uses Flask's development server, has no authentication, and is meant 
 - No cancer staging or early-stage detection.
 - No external or clinical validation.
 - No authentication, database or production deployment of the API.
+
+## Vercel inference
+
+The deployed WDBC API uses Flask, NumPy, and `ml/models/numpy_models.npz`.
+The root `requirements.txt` contains the deployment dependencies.
+Use `ml/requirements.txt` for training, exporting, and verifying the models.
+
+After regenerating the fitted models with `ml/08_train_and_save.py`, run
+these commands from the repository root before committing the model artifacts:
+
+```bash
+python ml/export_numpy_models.py
+python scripts/test_numpy_inference.py
+```
+
+Commit the refreshed `ml/models/numpy_models.npz` with the updated model
+artifacts. The parity test compares probabilities, cutoffs, and labels
+against scikit-learn on all 569 WDBC rows.
