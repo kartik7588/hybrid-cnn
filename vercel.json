@@ -6,7 +6,7 @@
   ],
   "functions": {
     "api/index.py": {
-      "excludeFiles": "{node_modules/**,dist/**,src/**,public/**,scripts/**,docs/**,artifacts/**,ml/image/**,ml/0*.py,ml/10_try_api.py,.git/**}"
+      "excludeFiles": "{node_modules/**,dist/**,src/**,public/**,scripts/**,docs/**,artifacts/**,ml/image/**,ml/0*.py,ml/10_try_api.py,ml/combine.py,ml/export_numpy_models.py,ml/models/*.joblib,.git/**}"
     }
   }
 }

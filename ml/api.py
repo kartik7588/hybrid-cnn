@@ -8,11 +8,10 @@ import math
 import sys
 
 sys.dont_write_bytecode = True          # keeps ml/__pycache__ out of git status
-import pandas as pd
-import sklearn
+import numpy as np
 from flask import Flask, jsonify, request
 
-from combine import MODEL_DIR, load_artifacts, predict
+from numpy_inference import MODEL_DIR, load_parameters, predict
 
 MAX_RECORDS = 5000
 DISCLAIMER = ("Academic research prototype trained on the WDBC dataset (numeric cell-nucleus "
@@ -23,12 +22,11 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024      # 10 MB, same limit as the website
 
 # Models are loaded ONCE when the server starts. Predicting never retrains anything.
-models, meta = load_artifacts()
+parameters = load_parameters()
+with (MODEL_DIR / "metadata.json").open(encoding="utf-8") as metadata_file:
+    meta = json.load(metadata_file)
+models = meta["models"]
 FEATURES = meta["feature_names"]
-version_match = sklearn.__version__ == meta["sklearn_version"]
-if not version_match:
-    print(f"WARNING: models were saved with scikit-learn {meta['sklearn_version']} "
-          f"but this is {sklearn.__version__}. Results may differ or loading may fail.")
 
 
 def error(message, status=400, details=None):
@@ -76,9 +74,9 @@ def health():
     return jsonify({
         "status": "ok",
         "models_loaded": list(models),
-        "sklearn_runtime": sklearn.__version__,
+        "inference_runtime": "numpy",
+        "numpy_version": np.__version__,
         "sklearn_saved_with": meta["sklearn_version"],
-        "version_match": version_match,
     })
 
 
@@ -154,9 +152,9 @@ def predict_route():
     if problems:
         return error("Invalid input.", details=problems)
 
-    X = pd.DataFrame(rows, columns=FEATURES)
+    X = np.asarray([[row[feature] for feature in FEATURES] for row in rows], dtype=np.float64)
     try:
-        result = predict(X, selected, models, meta)
+        result = predict(X, selected, parameters, meta)
     except ValueError as e:
         return error(str(e))
 
