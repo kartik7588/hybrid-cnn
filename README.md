@@ -2,8 +2,8 @@
 
 A React, Vite, and Tailwind workspace with two separate parts:
 
-1. A **demonstration** of a breast-imaging review workflow (login, scan upload, results, patients, reports, analytics). Those screens use sample data and do not call a model.
-2. A **research prototype** that classifies the Wisconsin Diagnostic Breast Cancer (WDBC) dataset with three trained numeric models, served by a local Flask API and used from the Upload Dataset page.
+1. A **demonstration** of a breast-imaging review workflow (login, scan upload, results, patients, reports). Those screens use sample data and do not call a model.
+2. A **research prototype** that classifies the Wisconsin Diagnostic Breast Cancer (WDBC) dataset with three trained numeric models, served by a Flask and NumPy API on Vercel. Upload Dataset runs predictions, and Analytics shows measured results from the held-out WDBC test set. For local development, the Flask API can also run on your computer.
 
 This application is not a diagnostic medical device and must not be used for clinical decisions.
 
