@@ -63,3 +63,35 @@ including both benign examples. This pilot verifies that the training
 and prediction code runs. A larger patient-separated evaluation is needed
 to measure performance. The notebook uses preselected lesion crops.
 Finding lesions in a full mammogram is a later milestone.
+
+## 128-patient transfer-learning baseline
+
+From the repository root, after generating the train/validation manifest:
+
+```bash
+python ml/image/06_select_mass_baseline.py &&
+python ml/image/07_download_mass_baseline.py --limit 128 &&
+python ml/image/08_pack_mass_baseline.py
+```
+
+Open `ml/image/cbis_mass_cnn_baseline.ipynb` in Colab and upload
+`baseline/mass_colab_baseline.zip` from the dataset directory. The run
+uses 96 training crops and 32 validation crops from distinct patients,
+with equal counts of benign and malignant labels within each split.
+
+The classifier uses frozen ImageNet-pretrained MobileNetV2 features
+and trains a binary classification head on 192 × 192 grayscale lesion
+crops. The loss and thresholds used here are for this experimental baseline.
+
+| Measure | First run |
+| --- | --- |
+| Training ROC-AUC | 0.846 |
+| Validation ROC-AUC | 0.438 |
+| Validation sensitivity at cutoff 0.50 | 10/16 (62.5%) |
+| Validation specificity at cutoff 0.50 | 7/16 (43.8%) |
+| Missed malignant cases | 6 |
+| False alarms on benign cases | 9 |
+
+The validation sample is small and the model did not separate its labels
+reliably. Training included 11 `BENIGN_WITHOUT_CALLBACK` cases and
+validation included none. The official test set remains untouched.
