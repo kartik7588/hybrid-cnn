@@ -44,3 +44,22 @@ The checker identifies the full mammogram and lesion mask by their DICOM
 series descriptions. The ZIP member filenames alone do not distinguish
 the crop from the mask. All downloaded ZIPs and generated manifests stay
 under `~/datasets/cbis-ddsm/`.
+
+## Run the CNN pilot in Colab
+
+After the eight cases pass the data checks, build the notebook input:
+
+```bash
+python ml/image/05_pack_mass_colab_pilot.py
+```
+
+Open `ml/image/cbis_mass_cnn_pilot.ipynb` in Google Colab and run its cells
+in order. When prompted, upload `mass_colab_pilot.zip` from the dataset's
+`pilot/` directory. The notebook trains on four annotated lesion crops
+and prints predictions for four crops from different patients.
+
+In the first run, the CNN labeled all four validation crops malignant,
+including both benign examples. This pilot verifies that the training
+and prediction code runs. A larger patient-separated evaluation is needed
+to measure performance. The notebook uses preselected lesion crops.
+Finding lesions in a full mammogram is a later milestone.
