@@ -95,3 +95,40 @@ crops. The loss and thresholds used here are for this experimental baseline.
 The validation sample is small and the model did not separate its labels
 reliably. Training included 11 `BENIGN_WITHOUT_CALLBACK` cases and
 validation included none. The official test set remains untouched.
+
+## Full mass development split
+
+Generate the patient-separated split and the original baseline manifest
+before preparing the larger experiment. The scale-up manifest keeps
+the original 32 validation crops marked for direct comparison.
+
+```bash
+python ml/image/02_prepare_mass_split.py &&
+python ml/image/06_select_mass_baseline.py &&
+python ml/image/09_prepare_mass_scale_up.py &&
+python ml/image/07_download_mass_baseline.py \
+  --manifest "$HOME/datasets/cbis-ddsm/scale_up/mass_scale_up_manifest.csv" \
+  --limit 1318 &&
+python ml/image/10_pack_mass_scale_up.py
+```
+
+Upload `scale_up/mass_colab_scale_up.zip` from the dataset directory to
+`My Drive/cbis-ddsm/` and run `ml/image/cbis_mass_cnn_scale_up.ipynb` in
+Colab. The notebook trains on 1,060 crops and evaluates on 258 crops
+from 139 separate patients. It saves the checkpoints and validation
+scores to Drive. Data and trained weights stay outside Git.
+
+| Model | ROC-AUC on original 32 | ROC-AUC on all 258 | Misses at 0.50 | False alarms at 0.50 |
+| --- | ---: | ---: | ---: | ---: |
+| Frozen MobileNetV2, 1,060 training crops | 0.754 | 0.742 | 60 | 23 |
+| Final convolution layers fine-tuned, same 1,060 crops | 0.715 | 0.754 | 41 | 43 |
+
+Misses and false alarms in the table are counts on all 258 validation
+crops, with 129 crops per label. At exploratory cutoffs selected on
+validation to catch 117 of 129 malignant crops, the frozen model
+flagged 91 benign crops and the fine-tuned model flagged 82.
+
+The paired patient-bootstrap ROC-AUC difference was +0.013, with a
+95% interval of [-0.004, +0.030]. The validation results are compatible
+with a small gain or no gain. The official test set remains untouched.
+Both models classify preselected lesion crops.
