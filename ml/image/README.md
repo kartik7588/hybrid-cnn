@@ -132,3 +132,38 @@ The paired patient-bootstrap ROC-AUC difference was +0.013, with a
 95% interval of [-0.004, +0.030]. The validation results are compatible
 with a small gain or no gain. The official test set remains untouched.
 Both models classify preselected lesion crops.
+
+## Full-mammogram localization pilot
+
+After downloading and verifying the eight pilot cases, prepare the
+four notebook inputs. Install Pillow in the same Python environment
+used for the other image preparation scripts.
+
+```bash
+python ml/image/11_pack_mass_localization_pilot.py &&
+python ml/image/12_pack_mass_training_patches.py &&
+python ml/image/13_pack_mass_validation_grid.py &&
+python ml/image/14_pack_mass_debug_patch.py
+```
+
+Open `ml/image/cbis_mass_localization_pilot.ipynb` in Colab and run the
+cells in order. Upload these files from the dataset's `pilot/` directory
+when prompted:
+
+1. `mass_localization_pilot.npz`
+2. `mass_localization_debug_patch.npz`
+3. `mass_localization_training_patches.npz`
+4. `mass_localization_validation_grid.npz`
+
+The initial full-image model marked no pixels at the 0.50 cutoff and
+had mean Dice 0.000 on four held-out mammograms. The patch model trained
+on 9 windows with an annotated lesion and 9 with no annotated lesion
+from four separate training patients. It scored 207 fixed-grid windows
+across the four held-out mammograms. Overlapping scores were averaged
+before applying the 0.50 cutoff.
+
+The fresh Colab run reproduced mean Dice 0.037. The predicted masks
+covered all annotated lesion pixels but marked 3.4 to 9.5 million
+pixels per mammogram. The pilot verifies that full-image inference and
+mask reconstruction work. These marks are too broad to serve as
+reliable lesion outlines. The official test set remains untouched.
