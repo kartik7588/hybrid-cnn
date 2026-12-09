@@ -31,6 +31,7 @@ def read_crop(archive_path, series_uid):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=2, help="Maximum new downloads")
+    parser.add_argument("--manifest", type=Path, help="Use a different crop manifest")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be at least 1")
@@ -40,7 +41,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     downloaded = 0
 
-    with (baseline / "mass_baseline_manifest.csv").open(encoding="utf-8", newline="") as file:
+    manifest = args.manifest or baseline / "mass_baseline_manifest.csv"
+    with manifest.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
 
     with TemporaryDirectory() as temp:
